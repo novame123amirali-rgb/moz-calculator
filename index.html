@@ -4,24 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ماشین‌حساب موز</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0f172a;--card:#1e293b;--key:#334155;--text:#fff;--muted:#94a3b8;--accent:#facc15;--op:#7c3aed}
 body.light{--bg:#e0e7ff;--card:#fff;--key:#e2e8f0;--text:#172554;--muted:#64748b;--accent:#f59e0b;--op:#8b5cf6}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle at top,#7c3aed,var(--bg) 58%);color:var(--text);transition:.25s}
-.calc{width:min(430px,100%);background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid rgba(255,255,255,.18);border-radius:30px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.4);backdrop-filter:blur(14px)}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:Vazirmatn,Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#7c3aed,var(--bg),#db2777,var(--bg));background-size:300% 300%;animation:bgmove 12s ease infinite;overflow-x:hidden;color:var(--text);transition:.25s}
+.calc{animation:floaty 4s ease-in-out infinite;position:relative;z-index:2;width:min(430px,100%);background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid rgba(255,255,255,.18);border-radius:30px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.4);backdrop-filter:blur(14px)}
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 h1{font-size:24px;margin:0}.top button{width:46px;height:46px;border-radius:50%;border:0;background:var(--key);color:var(--text);font-size:21px;cursor:pointer}
 .display{background:rgba(0,0,0,.18);border-radius:22px;padding:18px;min-height:118px;text-align:left;direction:ltr;overflow:hidden}
 .history{min-height:24px;color:var(--muted);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.value{font-size:clamp(38px,11vw,58px);font-weight:bold;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.value{transition:.2s;font-size:clamp(38px,11vw,58px);font-weight:bold;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:16px}
-.key{height:66px;border:0;border-radius:20px;background:var(--key);color:var(--text);font:inherit;font-size:24px;font-weight:bold;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.28);transition:.12s}
+.key{position:relative;overflow:hidden;height:66px;border:0;border-radius:20px;background:var(--key);color:var(--text);font:inherit;font-size:24px;font-weight:bold;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.28);transition:.12s}
 .key:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
 .key.op{background:var(--op);color:#fff}.key.accent{background:var(--accent);color:#422006}.key.danger{color:#fb7185}
 .key.wide{grid-column:span 2}
 .last{margin-top:14px;color:var(--muted);text-align:center;min-height:22px;font-size:14px}
-@media(max-width:380px){.calc{padding:14px}.key{height:58px;font-size:21px}.keys{gap:8px}}
+
+@keyframes bgmove{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-.2deg)}50%{transform:translateY(-8px) rotate(.2deg)}}
+@keyframes pop{0%{transform:scale(.82) rotate(-2deg)}55%{transform:scale(1.13) rotate(2deg)}100%{transform:scale(1)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+@keyframes bananaFloat{0%{transform:translateY(110vh) rotate(0)}100%{transform:translateY(-15vh) rotate(360deg)}}
+.pop{animation:pop .45s ease}.wiggle{animation:wiggle .45s ease}
+.joke{margin-top:14px;background:rgba(250,204,21,.16);border:2px dashed rgba(250,204,21,.65);border-radius:18px;padding:12px;text-align:center;font-weight:900;min-height:52px;display:grid;place-items:center}
+.confetti{position:fixed;top:-20px;z-index:5;pointer-events:none;animation:fall 1.8s ease-in forwards}
+.banana{position:fixed;bottom:-60px;z-index:1;pointer-events:none;opacity:.55;animation:bananaFloat linear infinite}
+.key:hover{transform:translateY(-3px) scale(1.04)}
+.key::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35),transparent 70%);transform:translateX(-120%);transition:.45s}
+.key:hover::after{transform:translateX(120%)}
+@media(max-width:380px){.calc{animation:floaty 4s ease-in-out infinite;position:relative;z-index:2;padding:14px}.key{position:relative;overflow:hidden;height:58px;font-size:21px}.keys{gap:8px}}
 </style>
 </head>
 <body>
@@ -29,13 +45,41 @@ h1{font-size:24px;margin:0}.top button{width:46px;height:46px;border-radius:50%;
 <div class="top"><h1>ماشین‌حساب موز 🍌</h1><button id="theme" aria-label="تغییر رنگ">☀️</button></div>
 <section class="display"><div class="history" id="history"></div><div class="value" id="value">۰</div></section>
 <section class="keys" id="keys"></section>
+<div class="joke" id="joke">یه حساب بزن ببینم بلدم یا نه 😂</div>
 <div class="last" id="last"></div>
 </main>
 <script>
-const valueEl=document.querySelector('#value'),historyEl=document.querySelector('#history'),lastEl=document.querySelector('#last');
+const valueEl=document.querySelector('#value'),historyEl=document.querySelector('#history'),lastEl=document.querySelector('#last'),jokeEl=document.querySelector('#joke');
 let current='0',previous=null,operator=null,waiting=false,justCalculated=false;
 const fa=s=>String(s).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫').replace('-','−');
 const symbols={'+':'+','-':'−','*':'×','/':'÷'};
+
+const jokes=[
+'نمی‌دونم، ماشین‌حساب امیرعلی گفت همین درسته 😂',
+'من فقط دکمه‌ها رو زدم، مسئولیتش با امیرعلیه 🤣',
+'جواب رو از موز پرسیدم، گفت اعتماد کن 🍌',
+'اگه غلطه، ماشین‌حساب همسایه مقصره 😅',
+'حساب کردم، ولی خودمم تعجب کردم 😂',
+'این جواب با کلی زحمت و یه موز به دست اومد 🍌',
+'مطمئن نیستم، ولی خیلی با اعتمادبه‌نفس گفتمش 😎',
+'امیرعلی، این دیگه سؤال امتحان ریاضی نیست که؟ 😂'
+];
+function joke(){
+ jokeEl.textContent=jokes[Math.floor(Math.random()*jokes.length)];
+ jokeEl.classList.remove('wiggle');void jokeEl.offsetWidth;jokeEl.classList.add('wiggle');
+ valueEl.classList.remove('pop');void valueEl.offsetWidth;valueEl.classList.add('pop');
+ for(let i=0;i<28;i++){
+  const c=document.createElement('span');c.className='confetti';c.textContent=['🍌','🎉','⭐','💛','💜'][i%5];
+  c.style.left=Math.random()*100+'vw';c.style.fontSize=(16+Math.random()*22)+'px';c.style.animationDelay=(Math.random()*.35)+'s';
+  document.body.appendChild(c);setTimeout(()=>c.remove(),2400);
+ }
+}
+for(let i=0;i<9;i++){
+ const b=document.createElement('span');b.className='banana';b.textContent='🍌';
+ b.style.left=(i*12+Math.random()*6)+'vw';b.style.fontSize=(24+Math.random()*34)+'px';
+ b.style.animationDuration=(9+Math.random()*8)+'s';b.style.animationDelay=(-Math.random()*10)+'s';
+ document.body.appendChild(b);
+}
 function show(){
  const n=Number(current);
  valueEl.textContent=Number.isFinite(n)?fa(current):'خطا';
@@ -71,7 +115,7 @@ function equals(){
  if(previous===null||!operator)return;
  const a=previous,b=Number(current),result=calculate(a,b,operator);
  lastEl.textContent=`${fa(a)} ${symbols[operator]} ${fa(b)} = ${fa(clean(result))}`;
- current=clean(result);previous=null;operator=null;waiting=false;justCalculated=true;show();
+ current=clean(result);previous=null;operator=null;waiting=false;justCalculated=true;show();joke();
 }
 function clearAll(){current='0';previous=null;operator=null;waiting=false;justCalculated=false;lastEl.textContent='';show()}
 function backspace(){
@@ -86,7 +130,7 @@ function unary(type){
  if(type==='inverse'){result=n===0?NaN:1/n;label='¹⁄ₓ'}
  if(type==='negate'){result=-n;label='±'}
  lastEl.textContent=`${label} ${fa(n)} = ${fa(clean(result))}`;
- current=clean(result);justCalculated=true;waiting=false;show();
+ current=clean(result);justCalculated=true;waiting=false;show();joke();
 }
 const buttons=[
 ['C','danger',clearAll],['⌫','danger',backspace],['٪','op',()=>unary('percent')],['÷','op',()=>setOperator('/')],
