@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ماشین‌حساب موز</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0f172a;--card:#1e293b;--key:#334155;--text:#fff;--muted:#94a3b8;--accent:#facc15;--op:#7c3aed}
+body.light{--bg:#e0e7ff;--card:#fff;--key:#e2e8f0;--text:#172554;--muted:#64748b;--accent:#f59e0b;--op:#8b5cf6}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle at top,#7c3aed,var(--bg) 58%);color:var(--text);transition:.25s}
+.calc{width:min(430px,100%);background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid rgba(255,255,255,.18);border-radius:30px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.4);backdrop-filter:blur(14px)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:24px;margin:0}.top button{width:46px;height:46px;border-radius:50%;border:0;background:var(--key);color:var(--text);font-size:21px;cursor:pointer}
+.display{background:rgba(0,0,0,.18);border-radius:22px;padding:18px;min-height:118px;text-align:left;direction:ltr;overflow:hidden}
+.history{min-height:24px;color:var(--muted);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.value{font-size:clamp(38px,11vw,58px);font-weight:bold;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:16px}
+.key{height:66px;border:0;border-radius:20px;background:var(--key);color:var(--text);font:inherit;font-size:24px;font-weight:bold;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.28);transition:.12s}
+.key:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.key.op{background:var(--op);color:#fff}.key.accent{background:var(--accent);color:#422006}.key.danger{color:#fb7185}
+.key.wide{grid-column:span 2}
+.last{margin-top:14px;color:var(--muted);text-align:center;min-height:22px;font-size:14px}
+@media(max-width:380px){.calc{padding:14px}.key{height:58px;font-size:21px}.keys{gap:8px}}
+</style>
+</head>
+<body>
+<main class="calc">
+<div class="top"><h1>ماشین‌حساب موز 🍌</h1><button id="theme" aria-label="تغییر رنگ">☀️</button></div>
+<section class="display"><div class="history" id="history"></div><div class="value" id="value">۰</div></section>
+<section class="keys" id="keys"></section>
+<div class="last" id="last"></div>
+</main>
+<script>
+const valueEl=document.querySelector('#value'),historyEl=document.querySelector('#history'),lastEl=document.querySelector('#last');
+let current='0',previous=null,operator=null,waiting=false,justCalculated=false;
+const fa=s=>String(s).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫').replace('-','−');
+const symbols={'+':'+','-':'−','*':'×','/':'÷'};
+function show(){
+ const n=Number(current);
+ valueEl.textContent=Number.isFinite(n)?fa(current):'خطا';
+ historyEl.textContent=previous!==null&&operator?`${fa(previous)} ${symbols[operator]}`:'';
+}
+function clean(n){
+ if(!Number.isFinite(n))return 'خطا';
+ return String(Math.round((n+Number.EPSILON)*1e12)/1e12);
+}
+function calculate(a,b,op){
+ if(op==='+')return a+b;if(op==='-')return a-b;if(op==='*')return a*b;if(op==='/')return b===0?NaN:a/b;
+ return b;
+}
+function inputDigit(d){
+ if(waiting||justCalculated){current=d;waiting=false;justCalculated=false}
+ else current=current==='0'?d:current+d;
+ show();
+}
+function inputDot(){
+ if(waiting||justCalculated){current='0.';waiting=false;justCalculated=false}
+ else if(!current.includes('.'))current+='.';
+ show();
+}
+function setOperator(next){
+ const input=Number(current);
+ if(previous!==null&&operator&&!waiting){
+  const result=calculate(previous,input,operator);
+  current=clean(result);previous=result;
+ }else previous=input;
+ operator=next;waiting=true;justCalculated=false;show();
+}
+function equals(){
+ if(previous===null||!operator)return;
+ const a=previous,b=Number(current),result=calculate(a,b,operator);
+ lastEl.textContent=`${fa(a)} ${symbols[operator]} ${fa(b)} = ${fa(clean(result))}`;
+ current=clean(result);previous=null;operator=null;waiting=false;justCalculated=true;show();
+}
+function clearAll(){current='0';previous=null;operator=null;waiting=false;justCalculated=false;lastEl.textContent='';show()}
+function backspace(){
+ if(waiting||justCalculated)return;
+ current=current.length>1?current.slice(0,-1):'0';if(current==='-')current='0';show();
+}
+function unary(type){
+ const n=Number(current);let result=n,label='';
+ if(type==='percent'){result=n/100;label='%'}
+ if(type==='sqrt'){result=n<0?NaN:Math.sqrt(n);label='√'}
+ if(type==='square'){result=n*n;label='²'}
+ if(type==='inverse'){result=n===0?NaN:1/n;label='¹⁄ₓ'}
+ if(type==='negate'){result=-n;label='±'}
+ lastEl.textContent=`${label} ${fa(n)} = ${fa(clean(result))}`;
+ current=clean(result);justCalculated=true;waiting=false;show();
+}
+const buttons=[
+['C','danger',clearAll],['⌫','danger',backspace],['٪','op',()=>unary('percent')],['÷','op',()=>setOperator('/')],
+['۷','',()=>inputDigit('7')],['۸','',()=>inputDigit('8')],['۹','',()=>inputDigit('9')],['×','op',()=>setOperator('*')],
+['۴','',()=>inputDigit('4')],['۵','',()=>inputDigit('5')],['۶','',()=>inputDigit('6')],['−','op',()=>setOperator('-')],
+['۱','',()=>inputDigit('1')],['۲','',()=>inputDigit('2')],['۳','',()=>inputDigit('3')],['+','op',()=>setOperator('+')],
+['√','op',()=>unary('sqrt')],['x²','op',()=>unary('square')],['¹⁄ₓ','op',()=>unary('inverse')],['±','op',()=>unary('negate')],
+['۰','wide',()=>inputDigit('0')],['٫','',inputDot],['=','accent',equals]
+];
+const keys=document.querySelector('#keys');
+buttons.forEach(([label,cls,fn])=>{
+ const b=document.createElement('button');b.className='key '+cls;b.textContent=label;b.onclick=fn;keys.appendChild(b);
+});
+document.querySelector('#theme').onclick=e=>{
+ document.body.classList.toggle('light');
+ e.currentTarget.textContent=document.body.classList.contains('light')?'🌙':'☀️';
+};
+addEventListener('keydown',e=>{
+ if(/^[0-9]$/.test(e.key))inputDigit(e.key);
+ else if(e.key==='.')inputDot();
+ else if(['+','-','*','/'].includes(e.key))setOperator(e.key);
+ else if(e.key==='Enter'||e.key==='=')equals();
+ else if(e.key==='Backspace')backspace();
+ else if(e.key==='Escape')clearAll();
+});
+show();
+</script>
+</body>
+</html>
