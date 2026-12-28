@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ماشین‌حساب موز</title>
+<title>ماشین‌حساب مناطق محروم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -42,7 +42,7 @@ h1{font-size:24px;margin:0}.top button{width:46px;height:46px;border-radius:50%;
 </head>
 <body>
 <main class="calc">
-<div class="top"><h1>ماشین‌حساب موز 🍌</h1><button id="theme" aria-label="تغییر رنگ">☀️</button></div>
+<div class="top"><h1>ماشین‌حساب مناطق محروم 🍌</h1><button id="theme" aria-label="تغییر رنگ">☀️</button></div>
 <section class="display"><div class="history" id="history"></div><div class="value" id="value">۰</div></section>
 <section class="keys" id="keys"></section>
 <div class="joke" id="joke">یه حساب بزن ببینم بلدم یا نه 😂</div>
@@ -50,7 +50,7 @@ h1{font-size:24px;margin:0}.top button{width:46px;height:46px;border-radius:50%;
 </main>
 <script>
 const valueEl=document.querySelector('#value'),historyEl=document.querySelector('#history'),lastEl=document.querySelector('#last'),jokeEl=document.querySelector('#joke');
-let current='0',previous=null,operator=null,waiting=false,justCalculated=false;
+let current='0',previous=null,operator=null,waiting=false,justCalculated=false,displayOverride='';
 const fa=s=>String(s).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫').replace('-','−');
 const symbols={'+':'+','-':'−','*':'×','/':'÷'};
 
@@ -82,7 +82,9 @@ for(let i=0;i<9;i++){
 }
 function show(){
  const n=Number(current);
- valueEl.textContent=Number.isFinite(n)?fa(current):'خطا';
+ valueEl.textContent=displayOverride||(Number.isFinite(n)?fa(current):'خطا');
+ valueEl.style.fontSize=displayOverride?'clamp(25px,7vw,38px)':'';
+ valueEl.style.direction=displayOverride?'rtl':'ltr';
  historyEl.textContent=previous!==null&&operator?`${fa(previous)} ${symbols[operator]}`:'';
 }
 function clean(n){
@@ -93,17 +95,17 @@ function calculate(a,b,op){
  if(op==='+')return a+b;if(op==='-')return a-b;if(op==='*')return a*b;if(op==='/')return b===0?NaN:a/b;
  return b;
 }
-function inputDigit(d){
+function inputDigit(d){displayOverride='';
  if(waiting||justCalculated){current=d;waiting=false;justCalculated=false}
  else current=current==='0'?d:current+d;
  show();
 }
-function inputDot(){
+function inputDot(){displayOverride='';
  if(waiting||justCalculated){current='0.';waiting=false;justCalculated=false}
  else if(!current.includes('.'))current+='.';
  show();
 }
-function setOperator(next){
+function setOperator(next){displayOverride='';
  const input=Number(current);
  if(previous!==null&&operator&&!waiting){
   const result=calculate(previous,input,operator);
@@ -115,10 +117,10 @@ function equals(){
  if(previous===null||!operator)return;
  const a=previous,b=Number(current),result=calculate(a,b,operator);
  lastEl.textContent=`${fa(a)} ${symbols[operator]} ${fa(b)} = ${fa(clean(result))}`;
- current=clean(result);previous=null;operator=null;waiting=false;justCalculated=true;show();joke();
+ current=clean(result);previous=null;operator=null;waiting=false;justCalculated=true;displayOverride='نمی‌دونم، ماشین‌حساب موز!';show();joke();
 }
-function clearAll(){current='0';previous=null;operator=null;waiting=false;justCalculated=false;lastEl.textContent='';show()}
-function backspace(){
+function clearAll(){displayOverride='';current='0';previous=null;operator=null;waiting=false;justCalculated=false;lastEl.textContent='';show()}
+function backspace(){displayOverride='';
  if(waiting||justCalculated)return;
  current=current.length>1?current.slice(0,-1):'0';if(current==='-')current='0';show();
 }
@@ -130,7 +132,7 @@ function unary(type){
  if(type==='inverse'){result=n===0?NaN:1/n;label='¹⁄ₓ'}
  if(type==='negate'){result=-n;label='±'}
  lastEl.textContent=`${label} ${fa(n)} = ${fa(clean(result))}`;
- current=clean(result);justCalculated=true;waiting=false;show();joke();
+ current=clean(result);justCalculated=true;waiting=false;displayOverride='نمی‌دونم، ماشین‌حساب موز!';show();joke();
 }
 const buttons=[
 ['C','danger',clearAll],['⌫','danger',backspace],['٪','op',()=>unary('percent')],['÷','op',()=>setOperator('/')],
