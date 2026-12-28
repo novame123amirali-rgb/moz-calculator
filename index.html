@@ -83,7 +83,8 @@ for(let i=0;i<9;i++){
 function show(){
  const n=Number(current);
  valueEl.textContent=displayOverride||(Number.isFinite(n)?fa(current):'خطا');
- valueEl.style.fontSize=displayOverride?'clamp(25px,7vw,38px)':'';
+ valueEl.style.fontSize=displayOverride?'clamp(21px,6vw,32px)':'';
+ valueEl.style.whiteSpace=displayOverride?'normal':'nowrap';
  valueEl.style.direction=displayOverride?'rtl':'ltr';
  historyEl.textContent=previous!==null&&operator?`${fa(previous)} ${symbols[operator]}`:'';
 }
